@@ -1,3 +1,4 @@
+import { request } from "http";
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
 
@@ -32,23 +33,39 @@ const getAll = async (search?: string | undefined) => {
   let result;
 
   if (search === undefined) {
-    console.log("undfnd")
+    console.log(`Type of Search is: ${typeof search}`)
     result = await pool.query('SELECT * FROM events ORDER BY created_at DESC, id DESC');
   } else {
-    console.log(search)
     result = await pool.query(
       'SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC, id DESC',
       [`%${search}%`]
     );
   }
-  console.log(result.rows);
 
   return result.rows;
+};
+
+const getSingle = async (id:string) => {
+
+  const numericId = Number(id);
+  if (!id || !Number.isInteger(numericId) || numericId <= 0) {
+    throw new AppError(400, "invalid id");
+  }
+
+  const result = await pool.query(`SELECT e.*, json_build_object('id', u.id, 'name', u.name,'email', u.email) AS organizer FROM events e 
+    LEFT JOIN users u ON u.id = e.organizer_id WHERE e.id = $1`,[numericId]);  
+
+  if(result.rowCount === 0){
+    throw new AppError(404,"event not found");
+  }
+
+  return result.rows[0];
 };
 
 
 
 export const eventsService = {
     create,
-    getAll
+    getAll,
+    getSingle
 }

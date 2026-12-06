@@ -46,8 +46,33 @@ const getAll = async (req:Request, res:Response)=>{
   }
 
 }
+// Get Single event
+const getSingle = async (req:Request, res:Response)=>{
+
+  try {
+    const {id} = req.params;
+    const result = await eventsService.getSingle(id as string)
+
+    res.status(200).json({
+      "success": true,
+      "message": "Event retrieved successfully",
+      "data": result
+    });
+
+  } catch (error:any) {
+    const errCode = error.statusCode? error.statusCode :400;
+
+    res.status(errCode).json({
+      success: false,
+      message: error?.message? error?.message : "invalid id"
+    });
+    
+  }
+
+}
 
 export const eventsController = {
     create,
-    getAll
+    getAll,
+    getSingle
 };
