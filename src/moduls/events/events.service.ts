@@ -73,7 +73,7 @@ interface IUserUpdate {
   price?:number;
 }
 const isInvalidStr = (val: unknown): boolean => {
-  if (val === undefined) return false; // Optional in PATCH
+  if (val === undefined) return false;
   return typeof val !== 'string' || val.trim().length === 0;
 };
 
@@ -112,7 +112,7 @@ const update = async (eventId: number, user: IAuthUser, payload: IUserUpdate) =>
   ) {
     throw new AppError(400, 'At least one valid updatable field is required');
   }
-
+console.log(isInvalidInt (eventId));
   if (
     isInvalidStr(title) ||
     isInvalidStr(description) ||
@@ -135,7 +135,7 @@ const update = async (eventId: number, user: IAuthUser, payload: IUserUpdate) =>
   }
 
   if (eventRes.rows[0].organizer_id !== user.id) {
-    throw new AppError(403, 'Forbidden: You are not the organizer of this event');
+    throw new AppError(403, 'not the owner');
   }
 
   let newAvailableSeats: number | null = null;
@@ -178,7 +178,7 @@ const update = async (eventId: number, user: IAuthUser, payload: IUserUpdate) =>
       date ?? null,
       location ?? null,
       total_seats ?? null,
-      newAvailableSeats,
+      newAvailableSeats ?? null,
       price ?? null,
       eventId,
       user.id,
@@ -202,7 +202,6 @@ const remove = async (eventId: number, user: IAuthUser) => {
   if (eventRes.rows[0].organizer_id !== user.id) {
     throw new AppError(403, 'Forbidden: You are not the organizer of this event');
   }
-
   
   const confirmedRes = await pool.query(
     `SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,

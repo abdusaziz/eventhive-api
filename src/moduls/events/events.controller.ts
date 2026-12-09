@@ -90,7 +90,7 @@ const update = async (req:Request, res:Response)=>{
     res.status(200).json({
       "success": true,
       "message": "Event updated successfully",
-      "data": result.rows[0]
+      "data": result
     });
 
   } catch (error:any) {
