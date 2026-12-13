@@ -2,6 +2,7 @@ import { request } from "http";
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
 import type { IAuthUser } from "../../types";
+import { isInvalidDate, isInvalidInt, isInvalidPrice, isInvalidStr } from "../../utils/validators";
 
 
 // Create New Event
@@ -9,14 +10,23 @@ const create = async (user:IAuthUser,payload:any) => {
 
     const {title, description, category,date,location,total_seats,price} = payload;    
 
-      if(!title || !description|| !category || !date || !location || (!total_seats || total_seats < 1) || !(price >=0)){
+      if(
+        isInvalidStr(title) || 
+        isInvalidStr(description)|| 
+        isInvalidStr(category) || 
+        isInvalidDate(date) || 
+        !location || 
+        (!total_seats || total_seats < 1) || 
+        !(price >=0)
+      ){
         throw new AppError(400,"validation failure");
       }      
       const organizer_id = user.id;
       const result = await pool.query(
         `
         INSERT INTO events (title, description, category,date,location,total_seats,available_seats,price,organizer_id)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, title, description, category,date,location,total_seats,available_seats,price,organizer_id, created_at, updated_at
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) 
+        RETURNING id, title, description, category,date,location,total_seats,available_seats,price,organizer_id, created_at, updated_at
         `,
         [title, description, category,date,location,total_seats,total_seats,price,organizer_id]
       );
@@ -72,27 +82,6 @@ interface IUserUpdate {
   total_seats?:number;
   price?:number;
 }
-const isInvalidStr = (val: unknown): boolean => {
-  if (val === undefined) return false;
-  return typeof val !== 'string' || val.trim().length === 0;
-};
-
-const isInvalidInt = (val: unknown): boolean => {
-  if (val === undefined) return false;
-  return typeof val !== 'number' || !Number.isInteger(val) || val < 1;
-};
-
-const isInvalidPrice = (val: unknown): boolean => {
-  if (val === undefined) return false;
-  return typeof val !== 'number' || Number.isNaN(val) || val < 0;
-};
-
-const isInvalidDate = (val: unknown): boolean => {
-  if (val === undefined) return false;
-  if (typeof val !== 'string' || val.trim().length === 0) return true;
-  return Number.isNaN(new Date(val).getTime());
-};
-
 
 const update = async (eventId: number, user: IAuthUser, payload: IUserUpdate) => {
   if (!payload || typeof payload !== 'object') {
@@ -200,7 +189,7 @@ const remove = async (eventId: number, user: IAuthUser) => {
   }
 
   if (eventRes.rows[0].organizer_id !== user.id) {
-    throw new AppError(403, 'Forbidden: You are not the organizer of this event');
+    throw new AppError(403, 'Not the owner');
   }
   
   const confirmedRes = await pool.query(
@@ -209,7 +198,7 @@ const remove = async (eventId: number, user: IAuthUser) => {
   );
 
   if (confirmedRes.rowCount && confirmedRes.rowCount > 0) {
-    throw new AppError(400, 'Cannot delete event with confirmed bookings');
+    throw new AppError(400, 'Event have confirmed booking');
   }
 
   await pool.query(

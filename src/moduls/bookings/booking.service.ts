@@ -1,17 +1,14 @@
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError"; // Adjust path to match your AppError import
+import { isInvalidInt } from "../../utils/validators";
 
 interface IBookEventPayload {
   event_id: number;
   tickets_booked: number;
 }
 
-const isInvalidInt = (val: unknown): boolean => {
-  return typeof val !== "number" || !Number.isInteger(val) || val < 1;
-};
-
 const bookEvent = async (userId: number, payload: IBookEventPayload) => {
-  // 1. Validate Request Body
+
   if (!payload || typeof payload !== "object") {
     throw new AppError(400, "Validation failure");
   }
@@ -22,7 +19,6 @@ const bookEvent = async (userId: number, payload: IBookEventPayload) => {
     throw new AppError(400, "Validation failure");
   }
 
-  // 2. Start a transaction for atomic seat decrement + booking creation
   const client = await pool.connect();
 
   try {
@@ -56,7 +52,7 @@ const bookEvent = async (userId: number, payload: IBookEventPayload) => {
 
     // Rule: Check available_seats >= tickets_booked -> 400
     if (event.available_seats < tickets_booked) {
-      throw new AppError(400, "Insufficient seats available");
+      throw new AppError(400, "Insufficient seats");
     }
 
     // Rule: Calculate total_price = event.price * tickets_booked

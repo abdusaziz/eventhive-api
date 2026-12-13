@@ -14,8 +14,8 @@ const getAllUser = async (req:Request, res:Response)=>{
     });
 
   } catch (error:any) {
-
-    res.status(500).json({
+    const errCode = error.statusCode? error.statusCode :500;
+    res.status(errCode).json({
       success: false,
       message: error?.message,
       error:error      
@@ -55,7 +55,7 @@ const loginUser = async(req:Request, res:Response) => {
     
     res.status(200).json({
       "success": true,
-      "message": "User logged in successfully",
+      "message": "Login successful",
       "data": result
     });
   } catch (error:any) {

@@ -18,3 +18,10 @@ export const isInvalidDate = (val: unknown): boolean => {
   if (typeof val !== 'string' || val.trim().length === 0) return true;
   return Number.isNaN(new Date(val).getTime());
 };
+
+export const isInvalidEmail = (val: unknown): boolean => {
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (val === undefined) return false;
+  return typeof val !== 'string' || !EMAIL_REGEX.test(val?.trim());
+};
+

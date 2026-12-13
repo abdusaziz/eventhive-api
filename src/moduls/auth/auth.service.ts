@@ -4,6 +4,7 @@ import type { ILogin, IUser } from "./auth.interface";
 import { AppError } from "../../utils/AppError";
 import jwt from "jsonwebtoken";
 import config from "../../config";
+import { isInvalidEmail, isInvalidStr } from "../../utils/validators";
 
 // get all users
 const getAllUser = async () => {
@@ -18,14 +19,14 @@ const getAllUser = async () => {
 // create a new user
 const createUser = async (payload:IUser) => {
     const {name, email, password, role = "attendee"} = payload;
+    
     try {
       const allowedRoles = ["attendee", "organizer"];  // fixed the role to "attendee" or "organizer"
       if(!allowedRoles.includes(role)){
         throw new Error("only 'attendee' or 'organizer' role allowed.")
       }
 
-      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if(!name ||name?.trim().length < 1 || !email || (email && !EMAIL_REGEX.test(email?.trim())) || !password ||password.length < 1){
+      if(isInvalidStr(name) || !email || (email && isInvalidEmail(email)) || !password ||password.length < 1){
         throw new AppError(400,"validation failure");
       }
       
