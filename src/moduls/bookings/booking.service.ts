@@ -1,5 +1,5 @@
 import { pool } from "../../db";
-import { AppError } from "../../utils/AppError"; // Adjust path to match your AppError import
+import { AppError } from "../../utils/AppError";
 import { isInvalidInt } from "../../utils/validators";
 
 interface IBookEventPayload {
@@ -24,7 +24,6 @@ const bookEvent = async (userId: number, payload: IBookEventPayload) => {
   try {
     await client.query("BEGIN");
 
-    // Lock the event row to prevent race conditions (overbooking)
     const eventRes = await client.query(
       `SELECT id, organizer_id, date, available_seats, price 
        FROM events 
@@ -33,32 +32,26 @@ const bookEvent = async (userId: number, payload: IBookEventPayload) => {
       [event_id]
     );
 
-    // Rule: Find event by event_id -> 404
     if (eventRes.rowCount === 0) {
       throw new AppError(404, "Event not found");
     }
 
     const event = eventRes.rows[0];
 
-    // Rule: Organizers cannot book their own events -> 403
     if (event.organizer_id === userId) {
       throw new AppError(403, "Organizers cannot book their own events");
     }
 
-    // Rule: Event date has already passed -> 400
     if (new Date(event.date).getTime() <= Date.now()) {
       throw new AppError(400, "Event has already passed");
     }
 
-    // Rule: Check available_seats >= tickets_booked -> 400
     if (event.available_seats < tickets_booked) {
       throw new AppError(400, "Insufficient seats");
     }
 
-    // Rule: Calculate total_price = event.price * tickets_booked
     const totalPrice = (Number(event.price) * tickets_booked).toFixed(2);
 
-    // Rule: Decrement available_seats on the event
     await client.query(
       `UPDATE events 
        SET available_seats = available_seats - $1, updated_at = NOW() 
@@ -66,7 +59,6 @@ const bookEvent = async (userId: number, payload: IBookEventPayload) => {
       [tickets_booked, event_id]
     );
 
-    // Rule: Insert booking record with status 'confirmed'
     const bookingRes = await client.query(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
        VALUES ($1, $2, $3, $4, 'confirmed')

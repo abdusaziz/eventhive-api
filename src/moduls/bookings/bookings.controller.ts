@@ -80,8 +80,6 @@ const cancelBooking = async (req: Request, res: Response) => {
 };
 
 
-
-
 export const bookingController = {
   bookEvent,
   getUserBookings,

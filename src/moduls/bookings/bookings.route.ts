@@ -6,7 +6,7 @@ import { USER_ROLE } from "../../types";
 const router = Router();
 
 router.post("/", authMiddleware(USER_ROLE.organizer,USER_ROLE.attendee), bookingController.bookEvent);
-router.get("/", authMiddleware(USER_ROLE.organizer,USER_ROLE.attendee), bookingController.bookEvent);
+router.get("/", authMiddleware(USER_ROLE.organizer,USER_ROLE.attendee), bookingController.getUserBookings);
 router.patch("/:id/cancel", authMiddleware(USER_ROLE.organizer,USER_ROLE.attendee), bookingController.cancelBooking);
 
 
