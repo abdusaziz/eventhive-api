@@ -114,14 +114,12 @@ const getUserBookings = async (userId: number) => {
 };
 
 
-
 const cancelBooking = async (userId: number, bookingId: number) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // Lock the booking row to prevent duplicate concurrent cancellations
     const bookingRes = await client.query(
       `SELECT 
          b.id,
@@ -137,29 +135,24 @@ const cancelBooking = async (userId: number, bookingId: number) => {
       [bookingId]
     );
 
-    // Rule 1a: Booking does not exist -> 404
     if (bookingRes.rowCount === 0) {
       throw new AppError(404, "Booking not found");
     }
 
     const booking = bookingRes.rows[0];
 
-    // Rule 1b: Booking belongs to another user -> 403
     if (booking.attendee_id !== userId) {
       throw new AppError(403, "Booking belongs to another user");
     }
 
-    // Rule 2: Already cancelled -> 409
     if (booking.status === "cancelled") {
-      throw new AppError(409, "Booking is already cancelled");
+      throw new AppError(409, "Booking is already cancelled",[{field:"aaa",message:"bbb"}]);
     }
 
-    // Rule 3: Event date has already passed -> 400
     if (new Date(booking.event_date).getTime() <= Date.now()) {
       throw new AppError(400, "Event has already started or passed");
     }
 
-    // Rule 4a: Update booking status to 'cancelled'
     const updatedBookingRes = await client.query(
       `UPDATE bookings
        SET status = 'cancelled', updated_at = NOW()
@@ -168,7 +161,6 @@ const cancelBooking = async (userId: number, bookingId: number) => {
       [bookingId]
     );
 
-    // Rule 4b: Add tickets_booked back to event's available_seats
     await client.query(
       `UPDATE events
        SET available_seats = available_seats + $1, updated_at = NOW()

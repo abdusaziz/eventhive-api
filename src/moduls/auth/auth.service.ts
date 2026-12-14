@@ -6,7 +6,6 @@ import jwt from "jsonwebtoken";
 import config from "../../config";
 import { isInvalidEmail, isInvalidStr } from "../../utils/validators";
 
-// get all users
 const getAllUser = async () => {
     
     const result = await pool.query(
@@ -16,7 +15,6 @@ const getAllUser = async () => {
     return result;
 };
 
-// create a new user
 const createUser = async (payload:IUser) => {
     const {name, email, password, role = "attendee"} = payload;
     
@@ -28,8 +26,7 @@ const createUser = async (payload:IUser) => {
 
       if(isInvalidStr(name) || !email || (email && isInvalidEmail(email)) || !password ||password.length < 1){
         throw new AppError(400,"validation failure");
-      }
-      
+      }      
 
       const hashPass = await hash (password, 10);  // hashed the password using bcrypt-ts
       
@@ -46,18 +43,15 @@ const createUser = async (payload:IUser) => {
     if ((error as {code?:string}).code === '23505') throw new AppError(409, 'Email already registered');
       throw error;
     }
-
     
 };
 
-// user login
+
 const loginUser = async (payload:ILogin) => {
   const {email, password} = payload;
-  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if( !email || (email && !EMAIL_REGEX.test(email?.trim())) || !password ||password.trim().length < 1){
+      if( !email || isInvalidEmail(email) || !password || isInvalidStr(password) ){
         throw new AppError(400,"validation failure");
       }
-
 
   const user = await pool.query(
     `SELECT id,name,email,role,password FROM users WHERE email = $1`,
