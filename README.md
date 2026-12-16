@@ -3,9 +3,9 @@
 This is my EventHive backend project for Assignment 2. It is a simple event and ticket booking API where users can register, login, create events, and book tickets.
 
 ## Live Links
-- Live Deployment: https://your-live-deployment-url.com
-- GitHub Repo: https://github.com/yourusername/eventhive-api
-- Interview Video: https://drive.google.com/your-video-link
+- Live Deployment : https://eventhive-api-tawny.vercel.app/
+- GitHub Repo     : https://github.com/abdusaziz/eventhive-api.git
+- Interview Video : https://drive.google.com/drive/folders/1smQf1CIXmv4jZcI8BSnr0z2M0BXeG8UM?usp=drive_link
 
 ## Project Overview
 EventHive is built with Node.js, TypeScript, Express 5, and PostgreSQL (`pg` driver). I used raw SQL with parameterized queries.
@@ -30,7 +30,7 @@ Main features:
 
 ### 1. Clone the project
 ```bash
-git clone https://github.com/yourusername/eventhive-api.git
+git clone https://github.com/abdusaziz/eventhive-api.git
 cd eventhive-api
 ```
 
